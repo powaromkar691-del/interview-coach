@@ -1,21 +1,45 @@
-# Interview Coach — AI-Powered Interview Preparation
+# Interview Coach
 
-Interview Coach is a full-stack preparation platform for students and early-career
-candidates. This repair preserves the existing dashboard, onboarding, mock interviews,
-interview evaluation and reports, interview history, resume analyzer, technical practice,
-and personalized roadmap features.
+AI-assisted interview preparation for students and early-career candidates. Practise mock interviews, review structured evaluation reports, analyse your resume, complete technical quizzes, and follow a personalised preparation roadmap.
+
+**Live application:** https://interview-coach-frontend-jz9i.onrender.com/
+
+## Features
+
+- Guided onboarding and a personalised dashboard
+- Mock interviews with structured evaluation reports
+- Interview history and progress tracking
+- Resume analysis
+- Technical practice quizzes
+- Personalised preparation roadmap
+- Optional Google Gemini integration with structured fallback responses when no API key is configured
 
 ## Technology
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS
-- **Backend:** FastAPI, Pydantic, Motor
-- **Database:** MongoDB; explicit in-memory mock mode is available for local evaluation
-- **Authentication:** local email/password accounts, PBKDF2 password hashing, signed JWT sessions
-- **AI:** optional Google Gemini integration with structured local fallback responses
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS |
+| Backend | FastAPI, Pydantic, Motor |
+| Database | MongoDB; in-memory mock mode for local evaluation |
+| Authentication | Email/password accounts, PBKDF2 password hashing, signed JWT sessions |
+| AI | Google Gemini (optional) |
+| Deployment | Render + MongoDB Atlas |
 
-## Local setup
+## Project layout
 
-### Backend
+```text
+frontend/src/pages/       Dashboard, onboarding, interview room/report/history, resume, practice, roadmap
+frontend/src/lib/api.ts   Typed API client
+backend/routers/          Users, dashboard, interviews, resumes, quizzes, roadmap, topics
+backend/models/           Pydantic models
+backend/lib/              LLM wrapper, database, insights, rate limiting
+docs/API.md               API contracts
+docs/TEAM.md              Team workflow
+```
+
+## Local development
+
+### Backend (Windows PowerShell)
 
 ```powershell
 cd backend
@@ -26,19 +50,9 @@ Copy-Item .env.example .env
 uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-For macOS/Linux, activate with `source .venv/bin/activate` and copy the environment
-file with `cp .env.example .env`.
+For macOS/Linux, activate the virtual environment with `source .venv/bin/activate` and copy `.env.example` to `.env`.
 
-The example configuration uses in-memory MongoDB for local evaluation. Data in this
-mode is lost when the backend process stops. For persistent storage, set `MONGO_URL`
-to a reachable MongoDB connection string and configure `DB_NAME`. A configured MongoDB
-connection will not silently fall back to memory if it is unavailable.
-
-Set `JWT_SECRET_KEY` to a long random secret before deployment. The development-only
-fallback is not suitable for production; the backend refuses to start in production
-mode (`APP_ENV=production`) without an explicit secret. Optional Gemini support uses
-`GEMINI_API_KEY` and `GEMINI_MODEL`. Without a Gemini key, the existing structured
-fallback logic continues to support the AI feature workflows.
+The example configuration uses in-memory MongoDB for local evaluation. Data in this mode is lost when the backend process stops. For persistent storage, set `MONGO_URL` to a reachable MongoDB connection string and configure `DB_NAME`.
 
 ### Frontend
 
@@ -48,10 +62,20 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Vite proxies relative `/api` requests to the backend on
-port `8001`.
+Open http://localhost:3000. Vite proxies relative `/api` requests to the backend on port 8001.
+
+## Configuration and security
+
+- Set `JWT_SECRET_KEY` to a long, random secret before deployment. The development fallback is not suitable for production.
+- The backend refuses to start in production mode (`APP_ENV=production`) without an explicit JWT secret.
+- For persistent storage, configure `MONGO_URL` and `DB_NAME`.
+- Set `CORS_ORIGINS` to the exact frontend origin(s).
+- Optional Gemini support uses `GEMINI_API_KEY` and `GEMINI_MODEL`.
+- Never commit `.env` files, API keys, database credentials, or other secrets. Rotate any credential that may have been exposed.
 
 ## Validation
+
+Run the backend tests with the API available at http://localhost:8001:
 
 ```bash
 # From backend/
@@ -62,23 +86,17 @@ npm run typecheck
 npm run build
 ```
 
-The supplied backend smoke tests expect a running API at `http://localhost:8001`.
+## Deployment
 
-## Deployment requirements
+The repository includes a Render Blueprint at [render.yaml](render.yaml). See [DEPLOY_RENDER_ATLAS.md](DEPLOY_RENDER_ATLAS.md) for the Render and MongoDB Atlas deployment procedure. Configure the Atlas URI, API CORS origin, and frontend API URL in Render before making changes to production.
 
-Deploy the frontend and backend separately or behind a same-origin reverse proxy. Set
-`CORS_ORIGINS` to the exact frontend origin(s), use a persistent MongoDB deployment,
-configure a strong `JWT_SECRET_KEY`, and provide `GEMINI_API_KEY` if live Gemini responses
-are required. Never commit `.env` files or API credentials. Any credential that was
-previously included in a shared archive must be rotated with its provider.
+## Documentation
 
-## Project documentation
+- [API contracts](docs/API.md)
+- [Team workflow](docs/TEAM.md)
+- [Backend environment example](backend/.env.example)
+- [Render + MongoDB Atlas deployment](DEPLOY_RENDER_ATLAS.md)
 
-- API contracts: [`docs/API.md`](docs/API.md)
-- Team workflow: [`docs/TEAM.md`](docs/TEAM.md)
-- Backend configuration: [`backend/.env.example`](backend/.env.example)
+## Author
 
-
-## Render + MongoDB Atlas deployment
-
-See [`DEPLOY_RENDER_ATLAS.md`](DEPLOY_RENDER_ATLAS.md). A Render Blueprint is included at [`render.yaml`](render.yaml) to create the FastAPI API service and React static site. Configure the Atlas URI, API CORS origin, and frontend API URL in Render before making the site public.
+Omkar Powar · [LinkedIn](https://www.linkedin.com/in/omkarpowar1/)
