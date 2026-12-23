@@ -1,78 +1,101 @@
 # Interview Coach
 
-AI-assisted interview preparation for students and early-career candidates: practise mock interviews, get structured evaluation reports, analyse your resume and follow a personalised roadmap.
+AI-assisted interview preparation for students and early-career candidates. Practise mock interviews, review structured evaluation reports, analyse your resume, complete technical quizzes, and follow a personalised preparation roadmap.
 
-> **Status:** full-stack application. Local setup is documented below. Add the live URL here once it is deployed.
+**Live application:** https://interview-coach-frontend-jz9i.onrender.com/
 
 ## Features
 
-- Onboarding and dashboard
-- Mock interviews with evaluation reports
-- Interview history
-- Resume analyzer
-- Technical practice (quizzes)
+- Guided onboarding and a personalised dashboard
+- Mock interviews with structured evaluation reports
+- Interview history and progress tracking
+- Resume analysis
+- Technical practice quizzes
 - Personalised preparation roadmap
-- Optional Google Gemini integration with structured local fallback responses when no key is set
+- Optional Google Gemini integration with structured fallback responses when no API key is configured
 
-## Tech stack
+## Technology
 
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS |
-| Backend | FastAPI, Pydantic, Motor (async MongoDB driver) |
-| Database | MongoDB (in-memory mock mode for local evaluation) |
-| Auth | Email/password accounts, PBKDF2 hashing, signed JWT sessions |
+| Backend | FastAPI, Pydantic, Motor |
+| Database | MongoDB; in-memory mock mode for local evaluation |
+| Authentication | Email/password accounts, PBKDF2 password hashing, signed JWT sessions |
 | AI | Google Gemini (optional) |
-| Deployment | Render blueprint + MongoDB Atlas |
+| Deployment | Render + MongoDB Atlas |
 
-## Architecture
+## Project layout
 
+```text
+frontend/src/pages/       Dashboard, onboarding, interview room/report/history, resume, practice, roadmap
+frontend/src/lib/api.ts   Typed API client
+backend/routers/          Users, dashboard, interviews, resumes, quizzes, roadmap, topics
+backend/models/           Pydantic models
+backend/lib/              LLM wrapper, database, insights, rate limiting
+docs/API.md               API contracts
+docs/TEAM.md              Team workflow
 ```
-frontend/src/pages/        dashboard, onboarding, interview room/report/history, resume, practice, roadmap
-frontend/src/lib/api.ts    typed API client (mirrors backend models in lib/types.ts)
-backend/routers/           users, dashboard, interviews, resumes, quizzes, roadmap, topics
-backend/models/            Pydantic models
-backend/lib/               LLM wrapper, DB, insights, rate limiting
-docs/API.md                API contracts
-```
 
-## Getting started
+## Local development
 
-### Backend
+### Backend (Windows PowerShell)
 
-```bash
+```powershell
 cd backend
 python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\\Scripts\\Activate.ps1
-pip install -r requirements.txt
-cp .env.example .env                 # Windows: Copy-Item .env.example .env
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-The example configuration uses in-memory MongoDB, so data is lost when the process stops. For persistence set `MONGO_URL` and `DB_NAME`. Set `JWT_SECRET_KEY` to a long random value before deployment; the backend refuses to start with `APP_ENV=production` without one. Gemini is enabled by `GEMINI_API_KEY` / `GEMINI_MODEL`.
+For macOS/Linux, activate the virtual environment with `source .venv/bin/activate` and copy `.env.example` to `.env`.
+
+The example configuration uses in-memory MongoDB for local evaluation. Data in this mode is lost when the backend process stops. For persistent storage, set `MONGO_URL` to a reachable MongoDB connection string and configure `DB_NAME`.
 
 ### Frontend
 
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:3000, proxies /api to port 8001
+npm run dev
 ```
+
+Open http://localhost:3000. Vite proxies relative `/api` requests to the backend on port 8001.
+
+## Configuration and security
+
+- Set `JWT_SECRET_KEY` to a long, random secret before deployment. The development fallback is not suitable for production.
+- The backend refuses to start in production mode (`APP_ENV=production`) without an explicit JWT secret.
+- For persistent storage, configure `MONGO_URL` and `DB_NAME`.
+- Set `CORS_ORIGINS` to the exact frontend origin(s).
+- Optional Gemini support uses `GEMINI_API_KEY` and `GEMINI_MODEL`.
+- Never commit `.env` files, API keys, database credentials, or other secrets. Rotate any credential that may have been exposed.
 
 ## Validation
 
+Run the backend tests with the API available at http://localhost:8001:
+
 ```bash
-cd backend && pytest -n 0        # smoke tests expect the API running on :8001
-cd frontend && npm run typecheck && npm run build
+# From backend/
+pytest -n 0
+
+# From frontend/
+npm run typecheck
+npm run build
 ```
 
 ## Deployment
 
-Deploy frontend and backend separately or behind one reverse proxy. Set `CORS_ORIGINS` to the exact frontend origin, use a persistent MongoDB, set a strong `JWT_SECRET_KEY`, and never commit `.env` files. See [`DEPLOY_RENDER_ATLAS.md`](DEPLOY_RENDER_ATLAS.md) and [`render.yaml`](render.yaml).
+The repository includes a Render Blueprint at [render.yaml](render.yaml). See [DEPLOY_RENDER_ATLAS.md](DEPLOY_RENDER_ATLAS.md) for the Render and MongoDB Atlas deployment procedure. Configure the Atlas URI, API CORS origin, and frontend API URL in Render before making changes to production.
 
 ## Documentation
 
-[API contracts](docs/API.md) · [Backend configuration](backend/.env.example)
+- [API contracts](docs/API.md)
+- [Team workflow](docs/TEAM.md)
+- [Backend environment example](backend/.env.example)
+- [Render + MongoDB Atlas deployment](DEPLOY_RENDER_ATLAS.md)
 
 ## Author
 
